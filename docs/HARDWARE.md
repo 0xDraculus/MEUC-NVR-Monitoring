@@ -1,0 +1,41 @@
+# Hardware compatibility and acceptance
+
+No physical recorder was available for this delivery. Treat each model and firmware build as a separate compatibility target. A documented operation can still be absent or permission restricted. No model is certified by simulation.
+
+## Evidence and read-only surface
+
+The baseline uses Hikvision's [IP Media Device guide, System resources](https://manualzz.com/doc/25961645/hikvision-ip-surveillance-api-user-guide) and [Recording and Content Management guide, sections 7, 8, 12 and 20](https://manualzz.com/doc/4235102/hikvision-ip-surveillance-api-user-guide). These are public mirrors of manufacturer documentation. Additional cross-checks include the [Hikvision Europe recording search example](https://www.hikvisioneurope.com/eu/portal/portal/Technology%20Partner%20Program/03-How%20to/How%20to%20search%20and%20download%20the%20video%20file%20from%20NVR%20via%20ISAPI.pdf#page=3), [Hikvision Web SDK search-result structure](https://open.hikvision.com/fileserver/resourcedocsonline/HCWebSDK3.3.0%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97_20230420134609.pdf#page=16), [Hikvision SDK disk accounting](https://open.hikvision.com/hardware/structures/NET_DVR_SINGLE_HD.html) and [NVR manual on quotas and array management](https://assets.hikvision.com/prd/public/all/doc/m000060960/UD39811B_Network-Video-Recorder_User-Manual_V5.04.000_20241120.PDF#page=75). Cross-version references include [the general application Track schema](https://raw.githubusercontent.com/loozhengyuan/hikvision-sdk/master/resources/isapi.pdf#page=581) and [disk access variants in the ISAPI reference](https://www.scribd.com/document/479766514/5eeb1217ef5cb-pdf). Additional model-specific manuals may require access through the [Hikvision developer portal](https://tpp.hikvision.com/download/ISAPI_OTAP?type=1).
+
+The Python transport accepts internal operation names. The administrator cannot submit paths, methods or search bodies. The entire URI allowlist under /ISAPI/ follows.
+
+|Method|Relative path|Read result and limits|
+|---|---|---|
+|GET|System/deviceInfo|DeviceInfo identity, model, firmware and serial. Stops on missing identity.|
+|GET|System/capabilities|DeviceCap document availability. Optional features are independently checked.|
+|GET|System/status|DeviceStatus currentDeviceTime and deviceUpTime in seconds when present. Device time remains verbatim.|
+|GET|ContentMgmt/Storage|storage with optional hddList and workMode. Network volumes outside the local inventory are excluded.|
+|GET|ContentMgmt/Storage/hdd|hddList fallback only when the combined resource lacks the list.|
+|GET|ContentMgmt/InputProxy/channels|InputProxyChannelList channel ID, name and source IPv4. Login fields are discarded.|
+|GET|ContentMgmt/InputProxy/channels/status|InputProxyChannelStatusList matched by ID. Uses online and the diagnostic code when present.|
+|GET|ContentMgmt/record/tracks|TrackList video source mapping, optional description metadata and per-track LoopEnable. A schedule or loop flag cannot establish current recording.|
+|POST|ContentMgmt/search|Read-only CMSearchDescription query for one video track and time span. Parses CMSearchResult timestamps only. Never follows playback URIs.|
+
+XML accepts the documented ISAPI v2 namespace, the Hikvision v2 namespace and namespace-free legacy results. DTDs are rejected. JSON objects with an equivalent named root and matching fields are accepted. Proprietary alternate JSON schemas require separate verification. Responses are capped at 2 MiB. Digest challenges are handled by HTTPX. Public identity responses do not verify credentials. Look for the Digest row. HTTP Basic fallback, redirects, proxy environment variables, hostnames, public networks, arbitrary URI input, streams and downloads are disabled. HTTPS uses OS trust plus optional device-specific PEM trust. No automatic certificate bypass.
+
+## Commission one device
+
+1. Record the device model, exact firmware build, disk layout, recording quotas, clock zone and NVR console readings. Record an authorized monitoring account's privilege scope without its secrets. Check the appropriate model manual. Confirm read-only access with the device owner.
+2. Restrict the app to that IPv4 /32. Add the NVR and use its HTTP(S) web port. Test once. Review each returned status and confirm the identity against the console. Stop on authentication failure and verify credentials offline to avoid a device lockout.
+3. Check a known drive with capacity and free space visible in the console. The ISAPI profile specifies MB. Default normalization uses decimal MB × 1,000,000. Some firmware or displays use binary units under the same label. Select MiB × 1,048,576 only after comparison. Changing display GB versus GiB never changes stored bytes. Unsupported or contradictory fields stay unavailable. Verify totals again after a refresh. Do not infer exclusive recording capacity from whole-disk free space.
+4. In automatic scope, a recognized virtual disk takes precedence over physical members. USB, IDE, SATA and eSATA are physical examples. A mixed unrecognized inventory suppresses automatic totals. A manual physical or virtual choice selects only that level. Read-only, redundant and backup volumes do not supply writable capacity. Verify mirror membership, hot spares, reserved capacity and image allocations locally. Leave a device disabled if the selected scope cannot represent its topology. The adapter does not enumerate pool, quota, SMART sensor or RAID controller internals.
+5. An ok or idle status is operational for this profile. A readwrite status can supply capacity with health still unknown. Unformatted disks, failed SMART, missing slots and read-only access are surfaced separately. Disk models and serials cannot be assumed from display names. A disappearing slot is evidence only when a list was actually read.
+6. Check camera IDs and names. Only InputProxy channels are included. An unambiguous video Track with SourceDescriptor/SrcChannel supplies a mapping. If absent, enter verified ID pairs such as `1=101,2=201` under advanced settings. Check the recorder's actual IDs. No channel numbering convention is assumed. Metadata access may require search privileges. Test connection skips content searches. Use Refresh for metadata.
+7. Compare the oldest and latest results with a known channel. The app searches a trailing 365-day UTC window with maxResults 256. A truncated result triggers a 15-minute recent query and up to ten bisections for earlier results. It can leave edges unknown if a result stays truncated, the device clock is inconsistent, no unambiguous UTC offset is present, or the model needs another paging dialect. Gaps greater than one second are counted only across complete returned intervals. Spans are days between the oldest and newest observed segment edges. The shortest known channel span is accompanied by the verified count. No live recording state, continuous coverage, video or uptime is inferred. A missing recent segment can be expected for motion-only recording.
+8. Manually verify global overwrite on the NVR. Enter the verified setting in the app. This never writes to the device. Unknown or enabled suppresses fullness alerts and day-to-full predictions. LoopEnable is reported for a mapped track only. With overwrite off, estimates require three comparable samples across at least 24 hours, positive net growth and gaps no greater than seven days. The last 30 days are considered. Changes to known inventory, scale, overwrite, serial, mode or decreasing usage reset the series. An undetectable same-size disk replacement can still require operator review.
+9. Run one refresh, export a report, verify the dates and check a subsequent observation. Compare reports and the device console before wider deployment. Save the sanitized JSON from Diagnostics. Do not collect raw response bodies, session tokens or credentials. Record exceptions with the model, firmware and failing operation. Keep automatic polling off until approved by campus IT.
+
+## Acceptance log
+
+|Model and firmware|Verified operator and date|Digest and TLS|Disk unit and scope|Channels and search|Exceptions|
+|---|---|---|---|---|---|
+|No physical devices tested|Pending|Pending|Pending|Pending|Pending|

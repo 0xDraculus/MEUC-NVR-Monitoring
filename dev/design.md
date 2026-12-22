@@ -1,0 +1,5 @@
+# Interface decisions
+
+The operator needs the most recent credible disk figures first. A single accent panel groups usable storage, occupancy, free space and the contributing count. The device list stays near the top. A refresh is an explicit action with a cancellable progress panel. During setup, adding the first recorder leads directly to range configuration. Unmeasured values use a dash. Failures show the last known figures with age and freshness labels. Test results stay separate.
+
+The [Grafana table](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/table/) and [time series](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/time-series/) references informed compact rows and independent axes for values with different units. Charts show points at actual sample times. Navigation collapses on narrow screens, long tables scroll inside their panel and the device cards stack. Text accompanies severity color. Both directions use the same logical spacing.

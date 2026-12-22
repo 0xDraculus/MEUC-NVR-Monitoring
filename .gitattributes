@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+# Preserve exact bytes verified by assets.sha256.
+static/** -text
+*.whl binary
+*.png binary
+*.ttf binary
+*.woff2 binary

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ language }}" dir="{{ 'rtl' if language=='ar' else 'ltr' }}" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVR Watch · {{ 'مراقبة التخزين والتسجيل' if language=='ar' else 'Storage & recording' }}</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="stylesheet" href="/static/tailwind.css">
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/lucide.min.js"></script>
+<script defer src="/static/chart.umd.min.js"></script>
+<script defer src="/static/words.js"></script>
+<script defer src="/static/core.js"></script>
+<script defer src="/static/views.js"></script>
+<script defer src="/static/forms.js"></script>
+<script defer src="/static/start.js"></script>
+</head>
+<body data-session="{{ 'yes' if session else 'no' }}" data-setup="{{ 'yes' if setup else 'no' }}" data-name="{{ university }}" data-sim="{{ 'yes' if sim else 'no' }}">
+{% if sim %}<div class="sim">SIMULATOR · بيانات تجريبية</div>{% endif %}
+<div id="app"><div class="skeleton" role="status">NVR Watch</div></div>
+<dialog aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status"></div>
+</body></html>

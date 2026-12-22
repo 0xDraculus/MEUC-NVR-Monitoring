@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="390" viewBox="0 0 560 390" fill="none">
+<defs>
+<linearGradient id="lid" x2="1" y2=".85"><stop stop-color="#407578"/><stop offset="1" stop-color="#123339"/></linearGradient>
+<linearGradient id="side" x2="1" y2=".4"><stop stop-color="#102c33"/><stop offset="1" stop-color="#0b1f28"/></linearGradient>
+<linearGradient id="face" x2="1" y2=".6"><stop stop-color="#27525b"/><stop offset="1" stop-color="#173c42"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#40dab2" stop-opacity="0"/><stop offset=".58" stop-color="#68fed2"/><stop offset="1" stop-color="#40dab2" stop-opacity="0"/></linearGradient>
+<pattern id="vents" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#060f18"/></pattern>
+<pattern id="grill" width="8" height="3" patternUnits="userSpaceOnUse"><path d="M1 0V4" stroke="#548a8b" stroke-width="2"/></pattern>
+<g id="disk">
+<path d="m0 101 170-88 245 79-173 94z" fill="url(#lid)" stroke="#82c6b8" stroke-opacity=".7"/>
+<path d="M0 101v44l242 86v-45z" fill="url(#face)" stroke="#487980"/>
+<path d="m242 186 173-94v44l-173 95z" fill="url(#side)" stroke="#326265"/>
+<g transform="matrix(1 .35 0 1 11 114)">
+<rect width="216" height="26" rx="4" fill="#061d27" stroke="#498082"/>
+<rect x="5" y="4" width="19" height="18" rx="3" fill="#1b4048"/>
+<circle cx="14" cy="13" r="4" fill="#68f9d0"/>
+<rect x="31" y="4" width="112" height="18" fill="url(#vents)"/>
+<rect x="150" y="4" width="61" height="18" rx="2" fill="#143039"/>
+<path d="M155 9h7m4 0h7m4 0h7m4 0h7m4 0h7" stroke="#69ffd5" stroke-width="3"/><path d="M155 16h7m4 0h7m4 0h7m4 0h7m4 0h7" stroke="#3b7374" stroke-width="3"/>
+</g><path d="M257 189v23l140-77v-23z" fill="url(#grill)" opacity=".45"/>
+<path d="m0 101 242 85 173-94" stroke="url(#rim)" stroke-width="2"/>
+</g>
+</defs>
+<g stroke="#64c8b0" stroke-width="1.2" opacity=".53">
+<path d="M0 260l104-56M0 295l83-44 59 20M0 340l95-52 64 21 52-27M71 390l85-45 57 19 68-37M415 390l-62-21 81-45 65 22 61-33M560 269l-46 25-46-16-71 38M560 228l-58-20M560 123l-59 32-28-10M460 0l-92 50-75-24-54 29M0 72l69 22 59-31 59 20"/>
+<path d="m30 239 251-134 254 83v57L321 363 30 261z" stroke-dasharray="4 6"/>
+</g>
+<g fill="#78ffd8"><circle cx="83" cy="251" r="3"/><circle cx="95" cy="288" r="3"/><circle cx="156" cy="345" r="3"/><circle cx="514" cy="294" r="3"/><circle cx="501" cy="155" r="3"/><circle cx="128" cy="63" r="3"/></g>
+<use href="#disk" x="68" y="116"/><use href="#disk" x="68" y="66"/><use href="#disk" x="68" y="16"/>
+<g transform="matrix(1 .34 -1 .535 232 48)" fill="url(#vents)">
+<rect width="164" height="25" rx="2"/><rect y="36" width="164" height="25" rx="2"/>
+</g><path d="m192 96 73 25m-86-18 46 16" stroke="#8bc5be" stroke-width="2" opacity=".6"/>
+</svg>
