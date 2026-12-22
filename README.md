@@ -1,46 +1,90 @@
 # NVR Watch
 
-[دليل التثبيت بالعربية](README_AR.md) · [المواصفات الأصلية](docs/MEUC-NVR-Prompt.txt) · [Validation status](STATUS.md)
+**Read-only monitoring for Hikvision network video recorders on Windows.**
 
-تطبيق محلي لمراقبة مساحة التخزين وسلامة الأقراص وحالة الكاميرات والتسجيلات في أجهزة Hikvision. يُنشئ المثبّت قاعدة بيانات فارغة على جهازك، وتبدأ المراقبة يدوياً.
+Check free storage, disk health, camera status and recording history from one workstation. Review the last successful reading for each recorder, refresh selected devices on demand and export reports in English or Arabic.
 
-Local Windows workstation application for Hikvision recording infrastructure. FastAPI serves the browser UI. A single Uvicorn process owns scheduling, the refresh queue and a WAL-mode SQLite database. No cloud services, Docker, Node.js or CDN are needed for operation. All incident times are observations at checks.
+[Arabic guide](README_AR.md) · [Hardware checklist](docs/HARDWARE.md) · [Validation results](STATUS.md) · [Backup and recovery](docs/RECOVERY.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+![NVR Watch simulator showing the storage total, disk and camera counts, active alerts and individual recorders](docs/dashboard-simulator.png)
+
+*Simulator data. Two of the five recorders in this example supplied a usable storage reading. [View the Arabic dashboard in dark mode](docs/dashboard-ar-simulator.png).*
+
+> **Validation status**  
+> The [test report](STATUS.md) covers Windows installation and the simulator. Physical recorder validation is pending. Check one authorized device against its own console before using these readings for operational decisions.
 
 ## Install on Windows 10 or 11
 
-1. Use a normal IT Windows account and a private, writable local directory with a short path such as `C:\NVR Watch`. Clone this repository or extract the full GitHub ZIP before installing. Keep the app outside shared folders and network drives. Restrict the directory, reports and backups to trusted operators.
-2. Install 64-bit CPython 3.13 with pip, venv and the Python launcher or PATH enabled. The bundled 45 wheels target this interpreter on Windows x64. Python itself is a prerequisite. For a different supported Python version from 3.11 onwards, prepare matching wheels first.
-3. Double-click `install.bat`. It validates Python, sets up `.venv`, installs with pip using only the local wheels when present, checks dependencies and asset hashes, exercises Windows DPAPI, runs Alembic and checks SQLite. Wait for “Installation complete”.
-4. The default is [http://127.0.0.1:8000](http://127.0.0.1:8000). If occupied, run `set-port.bat` while stopped and enter a free port, for example `18423`.
-5. Run `start.bat`. Keep the console open. The default browser opens after startup. For the example port use [http://127.0.0.1:18423](http://127.0.0.1:18423). The first administrator claims the empty installation from this machine. Do this immediately on a trusted workstation. Use at least 12 characters. There is no default password.
-6. Open **Settings → Network and monitoring**. Authorize only the approved RFC 1918 IPv4 VLAN in CIDR notation or use a /32 for one address. Separate entries with commas or newlines. Initially the list is empty. Leave automatic monitoring off for manual operation.
-7. Select **NVR devices → Add device**. Enter a literal IPv4 address, web port, HTTP or HTTPS and both monitoring credentials. Prefer HTTPS with a certificate valid for that IP. Paste the issuing CA public certificate in PEM format if needed. Never paste private keys. Use a dedicated read-only account with only the required permissions.
-8. Click **Test connection** to make an explicit read-only check. Review the model, firmware, storage, camera access and capability results. Save the device. Saving alone sends no requests. Click **Refresh** to collect the first snapshot. Compare against the NVR console using the [hardware checklist](docs/HARDWARE.md) before relying on the figures.
-9. For more recorders, repeat registration. Selected refresh uses the checked rows. All refreshes skip disabled devices. **Cancel refresh** stops outstanding work while preserving committed results. Edit a device to disable monitoring. The settings tab on device details can archive its local history or delete it. No device command is issued by removal.
-10. Use `stop.bat` and wait for shutdown before moving files, updating the installation, restoring a backup or changing the listening port. The browser can close independently.
+1. Install **64-bit CPython 3.13** with pip, venv and the Python launcher or PATH enabled. The included [offline wheels](wheels/) target this interpreter and platform.
+2. Clone the repository or extract the complete ZIP to a private, writable folder such as `C:\NVR Watch`. Run the application under the Windows account that will operate it. Keep data off network drives and shared folders.
+3. Run `install.bat` and wait for **Installation complete**. It prepares the virtual environment, installs dependencies, checks the assets and Windows credential protection, and initializes SQLite.
 
-## Operating notes
+## Explore the simulator
 
-- Use English or العربية in the header. Language and theme choices persist per browser. The settings page controls initial defaults, threshold bands, timezone, alert age, reports, backup count and history duration. Timestamps are UTC seconds internally. Display and schedule default to Asia/Baghdad.
-- Dashboard totals use the current, available metric in each enabled device's latest successful observation. A partial observation may supply some metrics. Counts in parentheses show contributors. Disabled, failed and expired results do not contribute current measurements. Last-known values remain visible with freshness labels. A dash means unavailable. Review **Diagnostics** for specific errors. A connection test is transient and does not write measurements.
-- Device incidents are detected on refresh. A local clock task can flag old data without accessing a device. Acknowledgement preserves the alert until the condition is verifiably cleared. A red usage band applies only with verified overwrite off. Default thresholds are 75%, 90% and 95%. Set a manually verified overwrite policy under each device's advanced settings. Unknown is the default. Track loop support is a separate observation.
-- The selected storage scope measures writable volume capacity, which can include pictures or reserves. Confirm the device's MB scale in advanced settings. Physical and virtual volumes are never added together. Estimated daily growth and remaining days require a stable non-overwrite segment. See [measurement rules](docs/HARDWARE.md).
-- **Analytics** plots actual check times. Ctrl-click to compare multiple devices. Archived devices can be selected there. The history period also applies to the historical storage report. **Reports** provides ten arrangements and scopes in either language and format. The report time and observation times are distinct. Store exports securely.
-- The daily summary defaults to 08:00 Baghdad time, in PDF and Excel. The configured folder is a subdirectory of the current profile directory. The scheduler runs while the app is running. It catches up the current day after its scheduled time and avoids repeat generation per date and format. It does not backfill previous days. Daily reports, exports and page loads use stored data. Automatic polling is a separate explicit opt-in, with a delayed first run. Keep a single service process.
-- Administration is server-enforced. ADMIN can manage devices, settings, accounts, logs and checks. VIEWER can read monitoring data and export reports. Editing an account signs its sessions out. Disable accounts that are no longer required. Sessions expire after eight hours. Login throttling allows six unsuccessful attempts per source address per five minutes. Stored device credentials are protected by the current Windows user's DPAPI and never returned to the browser. Re-enter both fields to rotate credentials locally.
-- Optional auto-start at the current user's logon uses `startup.bat` in Task Scheduler. Use `startup.bat remove` to unregister. It may require IT permissions. It uses the signed-in user's profile. It is not an unattended Windows service.
-- Optional LAN access requires first completing local setup and stopping the app. Copy `.env.example` to `.env`. Set MEUC_HOST to one private interface IPv4 address, MEUC_CERT to the server chain PEM and MEUC_KEY to its protected private key. Use an IP SAN certificate trusted by clients. Limit Windows Firewall inbound TCP access to approved management clients. Restart and use HTTPS on that IP. The application rejects other Host headers. Return to 127.0.0.1 to disable LAN access. This guide does not open firewall ports or install certificates.
+Run `simulate.bat` and open [the simulator](http://127.0.0.1:8011). Confirm the simulator banner. This mode has its own database and supplies responses through an in-process HTTPX transport.
 
-## Offline preparation and development
+Create a simulator administrator. Under **Settings → Network and monitoring**, allow `10.0.0.0/24` in this test profile. Add a recorder with a fixture address and fictional, nonempty credentials. Choose **Refresh** to save a reading.
 
-On a connected Windows x64 computer using the target Python version, run `prepare-offline.bat`. It downloads compatible wheels into wheels and verifies all static files, restoring missing pinned vendor bundles when available. Copy the complete project including static, templates, wheels and migrations, excluding data, .env and .venv. Use the same Python ABI at the destination. The supplied ZIP is already prepared for Python 3.13 x64.
+| Simulator address | Expected behavior |
+| --- | --- |
+| `10.0.0.1` | Two healthy disks |
+| `10.0.0.2` or `10.0.0.3` | Connection failure or timeout |
+| `10.0.0.4` or `10.0.0.5` | Rejected credentials or limited permissions |
+| `10.0.0.6` or `10.0.0.7` | Malformed storage response or slow response |
+| `10.0.0.8` | Disk and camera faults |
+| `10.0.0.9` | High utilization and short retention |
 
-For a development simulation, run `simulate.bat` after installation. Open [http://127.0.0.1:8011](http://127.0.0.1:8011). Create a separate account, authorize `10.0.0.0/24` in that profile and manually register a fixture address with arbitrary nonempty training credentials. Last octet 1 gives two good disks, 2 is unreachable, 3 times out, 4 rejects Digest, 5 restricts permissions, 6 sends malformed XML, 7 is slow, 8 reports disk and camera faults, 9 shows high utilization and short retention. The simulator uses HTTPX MockTransport, a visible banner, report labels and a separate database. It never contacts these addresses. Only enter fixture addresses in the clearly marked simulator. Use `stop-simulator.bat` to stop it.
+Use these addresses only in the marked simulator. Run `stop-simulator.bat` to finish.
+
+## Connect an authorized recorder
+
+1. Run `start.bat` and keep its window open. Visit [the local dashboard](http://127.0.0.1:8000). If port 8000 is occupied, stop the app and use `set-port.bat` to select a free port.
+2. Create the first administrator immediately on a trusted workstation. Choose a password of at least 12 characters. The installer leaves the database empty.
+3. In **Settings → Network and monitoring**, authorize the approved private IPv4 subnet in CIDR notation. Use `/32` to restrict it to a single device. The list starts empty. Leave automatic monitoring off for manual operation.
+4. Select **NVR devices → Add device**. Supply a literal IPv4 address, web port, protocol and dedicated read-only credentials. Prefer HTTPS with a certificate valid for the device IP. If needed, provide the issuing CA's public certificate in PEM format. Keep private keys out of the form.
+5. Choose **Test connection** and review the model, firmware, storage and camera access. Save the device, then choose **Refresh**. A connection test is temporary. Refresh writes the observation to history.
+6. Compare the readings with the recorder console using the [hardware checklist](docs/HARDWARE.md). Confirm the capacity unit, storage scope and overwrite policy for each model.
+
+For more devices, repeat registration and select the rows to refresh. Disabled devices are skipped. Cancelling preserves completed observations. Archiving or removing a local entry leaves the physical recorder unchanged. Use `stop.bat` and wait for shutdown before moving files, changing the port, updating or restoring the installation.
+
+## Interpret a reading
+
+| Indicator | Meaning |
+| --- | --- |
+| Capacity | Dashboard totals count only enabled devices with a current value for that metric. Stale or failed readings remain visible with their age. A dash means unavailable. |
+| Storage scope | Writable volume capacity can include pictures and reserved space. Physical disks and virtual arrays are counted separately to avoid double counting. |
+| Usage alerts | Default bands start at 75%, 90% and 95%. The red usage band requires a verified overwrite-off policy. Growth estimates need a stable period without overwriting. |
+| Recording activity | A recent indexed clip is evidence of activity at check time. The first and last indexed clips cannot establish uninterrupted recording. |
+| Incidents | Device conditions are evaluated on refresh. A local timer can flag stale data. Acknowledged alerts remain until a check confirms that the condition cleared. |
+
+Open **Diagnostics** for failures. Under **Analytics**, Ctrl-click devices to compare actual check times. Archived devices remain available for historical analysis.
+
+## Reporting and access
+
+- **Reports** offers ten views, including capacity, disk health, offline devices and daily summaries. Each supports PDF and Excel in both languages. Page loads and report generation use stored observations. Automatic polling is a separate option.
+- **Daily summaries** default to 08:00 in `Asia/Baghdad`. The running scheduler catches up the current day once per format. Older missed days are skipped. The application stores timestamps in UTC.
+- **ADMIN** manages settings, users, devices and checks. **VIEWER** reads results and exports reports. Sessions expire after eight hours. Editing an account ends its sessions.
+- **Credentials** use Windows DPAPI under the operating account. Protect that account, exported reports and backups. Re-enter both credential fields to rotate a stored device login. See [backup and recovery](docs/RECOVERY.md) before moving machines.
+- **Startup** is optional. Run `startup.bat` to register a logon task or `startup.bat remove` to unregister it. The task runs in the signed-in user's profile.
+
+<details>
+<summary>Optional access from a management LAN</summary>
+
+Complete local setup first and stop the app. Copy `.env.example` to `.env`. Set `MEUC_HOST` to a private interface IPv4 address, `MEUC_CERT` to the server certificate chain and `MEUC_KEY` to the protected private key file. Use an IP SAN certificate trusted by clients. Limit incoming TCP traffic to authorized management clients in Windows Firewall. Restart and use HTTPS on that address. Restore the loopback address to disable LAN access.
+
+</details>
+
+## Architecture and development
+
+A single Uvicorn process serves FastAPI, handles scheduled jobs and manages the refresh queue. SQLAlchemy and Alembic manage the local SQLite database in WAL mode. The browser uses bundled assets. Normal operation needs no cloud account, CDN, Docker or Node.js.
+
+- [Recorder adapter](app/hik/) handles ISAPI requests, disk accounting and recording metadata.
+- [Report generation](app/reports.py) builds Excel and PDF exports from saved checks.
+- [Simulator](dev/simulator.py) supplies synthetic recorder responses.
+- [Design references](docs/MEUC-NVR-Prompt.txt) describe the original scope. Use the [validation report](STATUS.md) for implemented behavior and limits.
+
+For a different supported Python version (3.11 or newer), run `prepare-offline.bat` on a connected Windows x64 machine with the matching interpreter. Copy the application, migrations, static files, templates and wheels to the destination. Exclude `data`, `.env` and `.venv`.
 
 Run tests from the project in Command Prompt with `.venv\Scripts\python.exe -m pytest -q`. Test data is temporary. Frontend source is in static and templates. For CSS development, compile dev/tailwind.css with Tailwind CLI 3.4.19 against templates/*.html, static/core.js and static/views.js. Regenerate assets.sha256 after intentional asset changes and review the changes before installing. No build step is required for normal use.
 
-## Further reading
-
-[Arabic instructions](README_AR.md) · [Hardware compatibility and ISAPI sources](docs/HARDWARE.md) · [Backup and recovery](docs/RECOVERY.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Implementation and test status](STATUS.md)
-
-The security design uses [Microsoft DPAPI](https://learn.microsoft.com/en-us/windows/desktop/api/dpapi/nf-dpapi-cryptprotectdata), an explicit address allowlist and [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). Protect the workstation account and backups. A process running as that account can use DPAPI. No physical NVR has been validated for this release.
+The design uses [Microsoft DPAPI](https://learn.microsoft.com/en-us/windows/desktop/api/dpapi/nf-dpapi-cryptprotectdata), an explicit address allowlist and [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
