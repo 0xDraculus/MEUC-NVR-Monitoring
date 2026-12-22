@@ -1,0 +1,1258 @@
+# ROLE AND OBJECTIVE
+
+Act as a Senior Full-Stack Software Engineer, Network Systems
+Engineer, Hikvision Integration Specialist, Database Architect,
+and Senior UI/UX Designer.
+
+Build a complete, functional, self-hosted, production-quality
+Centralized Hikvision NVR Monitoring and Storage Management System
+for a university IT department.
+
+Project Name:
+MEUC NVR Monitoring System
+
+The primary objective is to allow the university IT administrator
+to centrally monitor multiple Hikvision Network Video Recorders
+(NVRs), especially their storage capacity, remaining disk space,
+hard disk health, recording availability, and camera status.
+
+The system must connect to real Hikvision NVR devices using
+authorized credentials provided by the administrator.
+
+Do not deliver only a prototype, mockup, architecture proposal,
+or frontend design.
+
+Create the actual working application, complete source code,
+database, installation scripts, configuration files, tests,
+and documentation.
+
+Do not assume that all Hikvision models expose identical APIs
+or capabilities.
+
+============================================================
+1. DEPLOYMENT ENVIRONMENT
+============================================================
+
+Target environment:
+
+- Windows 10 and Windows 11.
+- Direct local installation.
+- No Docker requirement.
+- No virtual machine requirement.
+- No cloud infrastructure.
+- No internet dependency during normal operation.
+- All NVR devices are located within the same authorized VLAN.
+- The application runs on the IT administrator's workstation.
+- Access through a local web browser.
+- Default application URL: http://127.0.0.1:8000
+- Configurable application port.
+- Optional secure LAN access, disabled by default.
+- Default timezone: Asia/Baghdad.
+
+All frontend assets, JavaScript libraries, CSS files, icons,
+fonts, and chart libraries must be stored locally.
+
+Do not rely on external CDNs.
+
+============================================================
+2. TECHNOLOGY STACK
+============================================================
+
+Use a lightweight, maintainable architecture.
+
+Backend:
+
+- Python 3.11 or newer.
+- FastAPI.
+- Uvicorn.
+- SQLAlchemy ORM.
+- SQLite with WAL mode.
+- Alembic database migrations.
+- Pydantic for data validation.
+- HTTPX or Requests for device communication.
+- APScheduler for optional scheduled tasks and daily reports.
+- Secure XML parsing.
+- Cryptography library for credential protection.
+
+Frontend:
+
+- Jinja2 templates.
+- Tailwind CSS compiled and stored locally.
+- Alpine.js or lightweight JavaScript.
+- Chart.js stored locally.
+- Lucide Icons stored locally.
+- Locally hosted Arabic and English fonts.
+
+Reporting:
+
+- openpyxl for native Excel reports.
+- A reliable PDF generation engine supporting Arabic text,
+  RTL layouts, embedded fonts, and Unicode.
+
+The application must be easy to install without requiring
+Node.js during normal operation.
+
+Use a modular architecture that allows future expansion.
+
+============================================================
+3. REAL HIKVISION INTEGRATION
+============================================================
+
+This is the most important requirement.
+
+Implement real device communication with authorized Hikvision
+NVR devices.
+
+Use documented Hikvision ISAPI interfaces where supported.
+
+Support:
+
+- HTTP and HTTPS.
+- HTTP Digest Authentication where supported.
+- Configurable web ports.
+- XML API responses.
+- JSON API responses where available.
+- Multiple Hikvision NVR models.
+- Different firmware versions.
+- Device-specific capability detection.
+
+Before implementing device-specific API requests:
+
+1. Consult official Hikvision ISAPI documentation.
+2. Verify the correct endpoints and HTTP methods.
+3. Verify the expected XML namespaces and response schemas.
+4. Verify measurement units for storage values.
+5. Document model and firmware limitations.
+6. Verify that each operation is read-only.
+
+Never invent undocumented endpoints or response fields.
+
+Implement a modular Hikvision integration layer with separate
+services for:
+
+- Authentication.
+- Device information.
+- Device capabilities.
+- System status.
+- Storage information.
+- HDD information.
+- Recording metadata.
+- Camera information.
+- Recording status.
+- Device diagnostics.
+
+When a device does not support a particular feature, display
+the appropriate result:
+
+- Not Supported.
+- Permission Denied.
+- Data Unavailable.
+- Unknown.
+- Connection Failed.
+
+Never fabricate monitoring values.
+
+Never replace unavailable data with zero or a healthy status.
+
+The application must distinguish between an unreachable device
+and a device that rejected authentication.
+
+============================================================
+4. DEVICE MANAGEMENT
+============================================================
+
+Create a complete Device Management page.
+
+The administrator must be able to:
+
+- Add a new NVR.
+- Edit an existing NVR.
+- Remove an NVR from the monitoring database.
+- Enable or disable monitoring for a device.
+- Test the connection.
+- Refresh a single device.
+- Refresh all enabled devices.
+- Search devices.
+- Filter devices.
+- Group devices by building or department.
+- Customize device names and locations.
+
+Do not hardcode the number of devices.
+
+The Add Device form must include:
+
+- Device Name.
+- IP Address.
+- Protocol (HTTP / HTTPS).
+- Web Port.
+- Username.
+- Password.
+- Building.
+- Floor.
+- Department.
+- Physical Location.
+- Description.
+- Notes.
+- Enabled / Disabled.
+- Connection Timeout.
+- Custom Warning Threshold.
+- Custom Critical Threshold.
+- Minimum Required Recording Retention Days.
+
+Include a Test Connection button before saving.
+
+The connection test should attempt to retrieve:
+
+- Device model.
+- Firmware version.
+- Serial number.
+- Device name.
+- Supported API capabilities.
+- Storage accessibility.
+- Camera information accessibility.
+
+Provide clear diagnostic messages in Arabic and English.
+
+Prevent accidental duplicate device registration.
+
+Device removal must only remove local monitoring records
+according to the selected history policy.
+
+It must never change the physical NVR.
+
+============================================================
+5. MAIN DASHBOARD
+============================================================
+
+Create a modern, professional, enterprise-style IT monitoring
+dashboard.
+
+The most important information must be immediately visible
+without opening individual device pages.
+
+Include summary cards for:
+
+- Total Registered NVRs.
+- Online NVRs at Last Check.
+- Offline NVRs at Last Check.
+- Devices with Authentication Errors.
+- Total Storage Capacity.
+- Total Used Storage.
+- Total Free Storage.
+- Overall Storage Usage Percentage.
+- Total HDD Count.
+- Healthy HDDs.
+- Faulty HDDs.
+- Total Cameras.
+- Online Cameras.
+- Offline Cameras.
+- Recording Cameras.
+- Active Warnings.
+- Critical Issues.
+- Last Refresh Time.
+
+Show how many devices contributed to each aggregate.
+
+Do not silently include unavailable or outdated readings in
+current aggregate statistics.
+
+Provide a clear distinction between current, historical,
+partial, and stale information.
+
+Create a detailed NVR table containing:
+
+- Device Name.
+- IP Address.
+- Building.
+- Department.
+- Model.
+- Connection Status.
+- Total Storage.
+- Used Storage.
+- Free Storage.
+- Storage Usage Percentage.
+- HDD Count.
+- HDD Health.
+- Connected Cameras.
+- Recording Cameras.
+- Recording Retention Days.
+- Estimated Remaining Days.
+- Overwrite Status.
+- Last Successful Update.
+- Last Attempt Time.
+- Actions.
+
+Each row should contain:
+
+- View Details.
+- Refresh.
+- Edit.
+- Test Connection.
+- View History.
+- Export Report.
+
+Provide both table view and card view.
+
+Allow sorting by remaining storage, usage percentage,
+device status, name, location, and last update.
+
+============================================================
+6. STORAGE MONITORING
+============================================================
+
+Storage monitoring is the primary feature of this application.
+
+Retrieve and display the following information for every NVR
+whenever supported by its documented API.
+
+NVR-level information:
+
+- Total physical storage capacity.
+- Total usable recording capacity.
+- Used storage.
+- Remaining free storage.
+- Storage utilization percentage.
+- Number of installed HDDs.
+- Number of operational HDDs.
+- Number of faulty HDDs.
+- Storage working mode.
+- Overwrite status.
+- RAID information where available.
+- Storage pool information where available.
+- Recording quota information where available.
+
+Individual HDD information:
+
+- HDD ID.
+- HDD Name.
+- HDD Model.
+- Serial Number when available.
+- Total Capacity.
+- Used Capacity.
+- Free Capacity.
+- Usage Percentage.
+- Operating Status.
+- Health Status.
+- Read/Write Status.
+- HDD Temperature when supported.
+- SMART Health when supported.
+- HDD Group.
+- Last Successful Check.
+
+Display storage using configurable GB/TB or GiB/TiB units.
+
+Normalize storage values internally to bytes after verifying
+the actual units returned by each device API.
+
+Use accurate calculations:
+
+Used Storage = Total Usable Storage - Free Storage
+
+Usage Percentage =
+(Used Storage / Total Usable Storage) × 100
+
+Free Percentage =
+(Free Storage / Total Usable Storage) × 100
+
+Only calculate these values when the required inputs are valid
+and refer to the same storage scope.
+
+Handle:
+
+- Zero capacity.
+- Missing values.
+- Invalid responses.
+- Multiple disks.
+- RAID configurations.
+- Reserved storage.
+- Different storage units.
+- Missing HDDs.
+- Uninitialized disks.
+- Read-only disks.
+
+Avoid double-counting physical disks and logical RAID volumes.
+
+Add visual progress bars with configurable thresholds.
+
+Default thresholds for non-overwrite storage:
+
+- Green: Below 75%.
+- Yellow: 75% to below 90%.
+- Orange: 90% to below 95%.
+- Red: 95% and above.
+
+Allow administrators to customize thresholds globally and
+individually for each device.
+
+============================================================
+7. RECORDING AND RETENTION MONITORING
+============================================================
+
+Implement recording metadata monitoring using supported,
+documented, read-only Hikvision interfaces.
+
+Retrieve where available:
+
+- Recording status.
+- Oldest available recording timestamp.
+- Latest available recording timestamp.
+- Recording retention period.
+- Recording status for each camera.
+- Estimated daily storage consumption.
+- Estimated remaining recording days.
+- Overwrite enabled or disabled.
+- Recording interruptions where detectable.
+- Recording gaps where available.
+
+Do not download recorded video files.
+
+Do not stream video.
+
+Use recording metadata only.
+
+Handle the following cases correctly.
+
+CASE A - Overwrite Disabled:
+
+Calculate estimated remaining days using reliable historical
+storage growth measurements.
+
+Estimated Remaining Days =
+Current Free Storage / Average Daily Storage Growth
+
+CASE B - Overwrite Enabled:
+
+A nearly full NVR must not automatically be classified as
+critical solely because its storage is full.
+
+Prioritize:
+
+- Actual recording retention.
+- Oldest available recording.
+- Latest available recording.
+- Recording continuity.
+- HDD health.
+- Minimum retention requirements.
+
+CASE C - Overwrite Unknown:
+
+Display Unknown.
+
+Do not assume that overwrite is enabled or disabled.
+
+Allow an administrator to enter a manually verified overwrite
+setting and clearly identify it as manually configured.
+
+For recording retention:
+
+- Display retention per camera when available.
+- Identify channels with insufficient retention.
+- Show the shortest verified retention among monitored cameras.
+- Distinguish recording time span from continuous recording.
+- Do not claim full recording coverage based only on the
+  earliest recording timestamp.
+
+If insufficient historical data exists, display:
+
+"Insufficient historical data for estimation."
+
+Do not generate misleading predictions.
+
+============================================================
+8. CAMERA MONITORING
+============================================================
+
+For every NVR, display connected camera information where
+supported.
+
+Include:
+
+- Channel Number.
+- Camera Name.
+- Camera IP Address.
+- Camera Model.
+- Connection Status.
+- Recording Status.
+- Resolution.
+- Bitrate.
+- Video Codec.
+- Oldest Recording.
+- Latest Recording.
+- Recording Retention.
+- Last Successful Check.
+- Error Description.
+
+Provide summary information:
+
+- Total Configured Cameras.
+- Online Cameras.
+- Offline Cameras.
+- Recording Cameras.
+- Cameras Not Recording.
+- Cameras with Unknown Status.
+
+The system is intended for infrastructure monitoring.
+
+Do not implement live video playback, recording downloads,
+facial recognition, or camera configuration changes.
+
+============================================================
+9. MANUAL REFRESH SYSTEM
+============================================================
+
+The application must operate using manual monitoring by default.
+
+This is a mandatory requirement.
+
+Do not automatically connect to NVR devices:
+
+- During application startup.
+- When opening the dashboard.
+- When navigating between pages.
+- When reloading the browser.
+- When exporting a report.
+- When generating a daily report.
+
+Provide the following buttons:
+
+- Refresh All Devices.
+- Refresh Selected Devices.
+- Refresh This Device.
+- Test Connection.
+- Cancel Refresh.
+
+When Refresh All is clicked:
+
+- Query enabled devices with bounded concurrency.
+- Display a progress indicator.
+- Display completed and remaining devices.
+- Display individual success and failure results.
+- Prevent duplicate refresh operations.
+- Allow cancellation.
+- Apply configurable connection timeouts.
+- Prevent one offline device from blocking other devices.
+- Save successful results to the database.
+- Save failed attempt details separately.
+
+Use a conservative configurable concurrency limit.
+
+Always display:
+
+- Last Attempt Time.
+- Last Successful Refresh.
+- Reading Age.
+- Current Data Freshness.
+- Refresh Duration.
+
+Do not replace the last valid storage reading with zero when a
+device is offline.
+
+Retain the previous successful reading and mark it as stale.
+
+An optional automatic monitoring feature may be implemented
+in Settings, but it must be disabled by default.
+
+============================================================
+10. ALERTS AND NOTIFICATIONS
+============================================================
+
+Implement a local notification and alert center.
+
+No Telegram integration.
+No external messaging services.
+No internet-based notification services.
+
+Generate alerts based on actual monitoring results.
+
+Alert types:
+
+- NVR Offline.
+- Connection Timeout.
+- Authentication Failure.
+- HDD Failure.
+- HDD Missing when previously detected.
+- HDD Abnormal Status.
+- Low Free Storage.
+- Critical Storage Usage.
+- Recording Stopped.
+- Camera Offline.
+- Insufficient Recording Retention.
+- High HDD Temperature when available.
+- Storage Data Unavailable.
+- Outdated Monitoring Data.
+
+Severity levels:
+
+- Information.
+- Warning.
+- Critical.
+
+The notification center must provide:
+
+- Notification bell.
+- Unread alert counter.
+- Alert history.
+- Device name.
+- Alert description.
+- Severity.
+- Detection timestamp.
+- Last observed timestamp.
+- Acknowledge alert.
+- Automatically resolve verified recovered conditions.
+- Filter by severity.
+- Filter by device.
+- Filter by date.
+
+Prevent repeated duplicate alerts for the same active issue.
+
+Do not automatically resolve an alert if the relevant device
+or metric could not be checked.
+
+Since monitoring is manual by default, clearly explain that
+device incidents are detected during refresh operations.
+
+============================================================
+11. HISTORICAL DATA AND ANALYTICS
+============================================================
+
+Store a historical snapshot after every successful refresh.
+
+Maintain historical information for:
+
+- Total storage.
+- Used storage.
+- Free storage.
+- Usage percentage.
+- HDD health.
+- Device availability at check time.
+- Camera status.
+- Recording status.
+- Recording retention.
+- Alerts.
+- Failed refresh attempts.
+
+Create interactive charts for:
+
+- Storage usage over time.
+- Free storage over time.
+- Storage consumption trends.
+- Storage comparison between NVRs.
+- HDD health distribution.
+- Camera availability at recorded checks.
+- Recording retention comparison.
+- Device connection results.
+
+Support date ranges:
+
+- Today.
+- Last 7 Days.
+- Last 30 Days.
+- Last 90 Days.
+- Last Year.
+- Custom Date Range.
+
+Allow users to compare multiple NVRs.
+
+Do not claim continuous uptime statistics from irregular
+manual measurements.
+
+Use actual timestamps when calculating storage growth.
+
+Ignore invalid negative growth caused by disk replacement,
+formatting, overwrite behavior, or configuration changes.
+
+Provide configurable historical data retention settings.
+
+============================================================
+12. REPORTING SYSTEM
+============================================================
+
+Implement professional report generation in:
+
+- PDF.
+- Microsoft Excel (.xlsx).
+
+Reports must support Arabic and English.
+
+Report types:
+
+1. Complete NVR Infrastructure Report.
+2. Individual NVR Report.
+3. Storage Capacity Report.
+4. HDD Health Report.
+5. Camera Status Report.
+6. Recording Retention Report.
+7. Offline Devices Report.
+8. Critical Issues Report.
+9. Historical Storage Consumption Report.
+10. Daily Summary Report.
+
+Each report should include:
+
+- University name.
+- IT Department name.
+- Optional university logo.
+- Report title.
+- Report generation date and time.
+- Actual monitoring timestamps.
+- Device information.
+- Storage statistics.
+- HDD information.
+- Camera information.
+- Recording information.
+- Active alerts.
+- Summary and recommendations.
+
+PDF requirements:
+
+- Professional A4 layout.
+- Correct Arabic shaping and RTL rendering.
+- Embedded local fonts.
+- Clean tables.
+- Page numbers.
+- Header and footer.
+- No clipped content.
+- Clear severity indicators.
+
+Excel requirements:
+
+- Native .xlsx format.
+- Multiple organized worksheets.
+- Styled headers.
+- Automatic column widths.
+- Frozen header rows.
+- Filters.
+- Conditional formatting.
+- Native numeric storage values.
+- RTL worksheets for Arabic reports.
+- Protect against spreadsheet formula injection.
+
+Automatic Daily Report:
+
+- Configurable generation time.
+- Default time: 08:00 AM Asia/Baghdad.
+- Save reports in a configurable local folder.
+- Use existing stored monitoring data.
+- Never trigger a device refresh automatically.
+- Clearly identify stale or missing readings.
+- Avoid duplicate daily report creation.
+- Support missed report generation after application startup.
+
+Explain that scheduled reports require the application or
+its registered background task to be running.
+
+============================================================
+13. USER INTERFACE AND EXPERIENCE
+============================================================
+
+Design a premium enterprise monitoring dashboard.
+
+The interface should be modern, clean, consistent,
+responsive, and suitable for daily use by an IT department.
+
+Use:
+
+- Professional sidebar navigation.
+- Compact top navigation bar.
+- Summary cards.
+- Interactive charts.
+- Storage progress bars.
+- Status badges with text and color.
+- Searchable data tables.
+- Advanced filters.
+- Responsive layouts.
+- Loading indicators.
+- Toast notifications.
+- Confirmation dialogs.
+- Empty states.
+- Clear error messages.
+- Accessible color contrast.
+
+Main navigation:
+
+1. Dashboard.
+2. NVR Devices.
+3. Storage Monitoring.
+4. HDD Health.
+5. Cameras.
+6. Recording Retention.
+7. Analytics.
+8. Alerts.
+9. Reports.
+10. Activity Logs.
+11. User Management.
+12. Settings.
+
+Support:
+
+- Dark Mode.
+- Light Mode.
+- Arabic RTL.
+- English LTR.
+- Instant language switching.
+- Persistent user preferences.
+
+Arabic must be professionally translated.
+
+Keep technical terms recognizable where appropriate.
+
+Use locally hosted fonts such as Cairo or Tajawal for Arabic
+and Inter for English.
+
+Provide a polished visual design suitable for an enterprise
+network operations environment.
+
+============================================================
+14. INDIVIDUAL NVR DETAILS PAGE
+============================================================
+
+Create a dedicated details page for each registered NVR.
+
+Include tabs for:
+
+- Overview.
+- Storage.
+- Hard Disks.
+- Cameras.
+- Recording.
+- Historical Analytics.
+- Alerts.
+- Diagnostics.
+- Local Device Settings.
+
+The overview must display:
+
+- Device Name.
+- IP Address.
+- Model.
+- Serial Number.
+- Firmware Version.
+- Device Time.
+- Device Uptime when available.
+- Connection Status.
+- Storage Summary.
+- HDD Health Summary.
+- Camera Summary.
+- Recording Summary.
+- Last Successful Refresh.
+- Supported Capabilities.
+
+Include a clear diagnostic section explaining unavailable
+features and permission limitations.
+
+The Local Device Settings tab must only modify the monitoring
+application's settings.
+
+============================================================
+15. AUTHENTICATION AND SECURITY
+============================================================
+
+Implement local application authentication.
+
+Provide two user roles:
+
+ADMIN:
+
+- Full application administration.
+- Add, edit, and remove monitored devices.
+- Manage application users.
+- Change monitoring settings.
+- Execute refresh operations.
+- Generate reports.
+- View logs.
+
+VIEWER:
+
+- View dashboard.
+- View device information.
+- View historical analytics.
+- View and export reports.
+- No access to stored credentials.
+- No device management permissions.
+
+Security requirements:
+
+- First-run administrator setup.
+- No hardcoded default passwords.
+- Secure application password hashing using Argon2id.
+- Secure session management.
+- CSRF protection.
+- Session expiration.
+- Login rate limiting.
+- Role-based access control enforced by the backend.
+- Input validation.
+- Protection against SSRF.
+- Restrict NVR connections to explicitly authorized internal
+  network ranges and configured device addresses.
+- Do not follow arbitrary redirects from devices.
+- Mask credentials everywhere.
+- Never expose saved device passwords to the frontend.
+- Never store plaintext NVR passwords in SQLite.
+- Use Windows DPAPI or an equivalent secure local credential
+  protection mechanism.
+- Never store encryption keys beside encrypted credentials
+  without independent protection.
+- Validate HTTPS certificates.
+- Support explicit trusted certificates for internal devices.
+- Keep sensitive data out of logs and reports.
+
+Do not automatically scan the network.
+
+Only connect to devices manually added by the administrator.
+
+Do not attempt password guessing, authentication bypass,
+or vulnerability exploitation.
+
+Use least-privilege monitoring accounts where supported.
+
+============================================================
+16. STRICT READ-ONLY NVR POLICY
+============================================================
+
+The monitoring application must never:
+
+- Format an HDD.
+- Initialize an HDD.
+- Delete recordings.
+- Modify recording schedules.
+- Modify network settings.
+- Modify camera settings.
+- Modify NVR user accounts.
+- Change device passwords.
+- Reboot an NVR.
+- Shut down an NVR.
+- Update NVR firmware.
+- Modify overwrite settings.
+- Disable or enable recording.
+- Modify RAID configurations.
+
+Implement an explicit allowlist of documented monitoring
+operations.
+
+Allow documented read-only metadata search operations when
+required, including those that use POST for search semantics.
+
+Do not allow arbitrary device API requests from the frontend.
+
+============================================================
+17. DATABASE DESIGN
+============================================================
+
+Create a properly normalized SQLite database.
+
+Include appropriate models for:
+
+- Users.
+- Roles.
+- Devices.
+- DeviceCredentials.
+- DeviceCapabilities.
+- DeviceSnapshots.
+- HardDisks.
+- HardDiskSnapshots.
+- Cameras.
+- CameraSnapshots.
+- RecordingSnapshots.
+- StorageHistory.
+- RefreshJobs.
+- RefreshResults.
+- Alerts.
+- Reports.
+- ApplicationSettings.
+- AuditLogs.
+- Buildings.
+- Departments.
+
+Implement:
+
+- Foreign keys.
+- Appropriate indexes.
+- Database migrations.
+- Transactions.
+- WAL mode.
+- Data validation.
+- Backup and restore.
+- Configurable historical retention.
+
+Store timestamps consistently in UTC and convert them to
+Asia/Baghdad for display.
+
+Preserve original device timestamps when useful for diagnostics.
+
+============================================================
+18. DIAGNOSTICS AND TROUBLESHOOTING
+============================================================
+
+Provide a built-in diagnostic tool for registered devices.
+
+It must help the administrator identify:
+
+- Device unreachable.
+- Connection timeout.
+- Incorrect configured port.
+- Invalid credentials.
+- Insufficient permissions.
+- Unsupported API.
+- Unsupported firmware capability.
+- HTTP authentication errors.
+- HTTPS certificate problems.
+- Invalid XML response.
+- Invalid JSON response.
+- Missing storage information.
+- Partial device response.
+
+Provide a sanitized diagnostic export.
+
+Do not include passwords, authentication headers, access tokens,
+session cookies, or sensitive credential material.
+
+Include a capability matrix for every device.
+
+Show which features are:
+
+- Supported and working.
+- Unsupported.
+- Permission restricted.
+- Not yet verified.
+- Temporarily unavailable.
+
+============================================================
+19. SYSTEM SETTINGS
+============================================================
+
+Create a complete Settings page with:
+
+- University Name.
+- IT Department Name.
+- University Logo.
+- Default Language.
+- Default Theme.
+- Timezone.
+- Storage Display Units.
+- Warning Threshold.
+- Critical Threshold.
+- Minimum Retention Days.
+- Connection Timeout.
+- Maximum Concurrent Device Requests.
+- Stale Data Threshold.
+- Report Storage Directory.
+- Daily Report Generation Time.
+- Historical Data Retention.
+- Database Backup Settings.
+- Optional Automatic Monitoring.
+- Application Port.
+- Authorized NVR Network Ranges.
+
+Automatic device monitoring must remain disabled by default.
+
+Allow settings to be changed through the interface without
+editing source code.
+
+============================================================
+20. WINDOWS INSTALLATION AND OPERATION
+============================================================
+
+Provide complete Windows installation scripts.
+
+Required files:
+
+- install.bat
+- start.bat
+- stop.bat
+- backup.bat
+- restore.bat
+- requirements.txt
+- .env.example
+- README.md
+- README_AR.md
+
+The installer must:
+
+1. Check the Python installation.
+2. Validate the supported Python version.
+3. Create a Python virtual environment.
+4. Install required dependencies.
+5. Initialize application directories.
+6. Initialize the SQLite database.
+7. Run database migrations.
+8. Verify local frontend assets.
+9. Validate installation success.
+10. Provide clear error messages.
+
+The start script must:
+
+- Activate the virtual environment.
+- Check application configuration.
+- Start the FastAPI server.
+- Open the dashboard in the default browser.
+- Prevent accidental duplicate server instances.
+
+Provide an optional Windows startup configuration.
+
+Provide an offline installation package preparation script
+that downloads required dependencies and frontend assets on
+an internet-connected computer for later offline installation.
+
+Normal system operation must work without internet access.
+
+============================================================
+21. TESTING AND QUALITY ASSURANCE
+============================================================
+
+Implement automated tests using pytest.
+
+Include tests for:
+
+- Storage calculations.
+- Storage unit conversion.
+- Multiple HDD aggregation.
+- RAID double-counting prevention.
+- Zero capacity.
+- Unknown storage values.
+- Digest authentication handling.
+- Invalid credentials.
+- Offline devices.
+- Connection timeouts.
+- Unsupported APIs.
+- XML namespaces.
+- Malformed XML.
+- Partial responses.
+- Manual refresh.
+- Concurrent refresh operations.
+- Retention calculations.
+- Overwrite mode.
+- Alert generation and recovery.
+- Database operations.
+- Role permissions.
+- Credential encryption.
+- Arabic interface.
+- PDF generation.
+- Excel generation.
+
+Create a separate development simulator using realistic,
+sanitized example responses.
+
+Simulation mode must be clearly labeled and disabled by default.
+
+Never display simulated data as real device information.
+
+Production mode must start with an empty device list.
+
+Verify that no device connections occur before an administrator
+explicitly requests a connection test or refresh, unless optional
+automatic monitoring has been explicitly enabled.
+
+Do not claim successful real hardware testing unless a physical
+Hikvision NVR has actually been tested.
+
+============================================================
+22. PROJECT DELIVERY
+============================================================
+
+Create the complete project files directly in the workspace.
+
+Provide:
+
+- Complete backend source code.
+- Complete frontend source code.
+- Database models.
+- Database migrations.
+- Hikvision integration modules.
+- Local CSS and JavaScript assets.
+- Working report generation.
+- Windows installation scripts.
+- Automated tests.
+- English documentation.
+- Arabic documentation.
+- Troubleshooting guide.
+- Configuration examples.
+- Backup and recovery guide.
+- Hardware compatibility verification guide.
+
+Organize the project into a clean and maintainable directory
+structure.
+
+Generate a final ZIP archive containing the complete project
+when the environment supports file creation.
+
+============================================================
+23. DEVELOPMENT PRIORITIES
+============================================================
+
+Implement the project in the following order.
+
+Phase 1:
+Project structure, database, and secure application setup.
+
+Phase 2:
+Real Hikvision connection testing and device registration.
+
+Phase 3:
+Real storage retrieval and individual HDD monitoring.
+
+Phase 4:
+Manual refresh operations and historical storage snapshots.
+
+Phase 5:
+Camera monitoring and recording metadata.
+
+Phase 6:
+Dashboard, Arabic support, English support, and themes.
+
+Phase 7:
+Alerts, analytics, PDF reports, and Excel reports.
+
+Phase 8:
+Security validation, automated testing, Windows installation,
+and documentation.
+
+Prioritize functional Hikvision integration and accurate storage
+information before advanced visual features.
+
+Continue implementing all phases without waiting for approval
+between phases unless a genuine technical dependency requires
+administrator input.
+
+============================================================
+24. FINAL ACCEPTANCE CRITERIA
+============================================================
+
+The system is considered complete when an administrator can:
+
+1. Install the application directly on Windows.
+2. Launch it using start.bat.
+3. Create the initial administrator account.
+4. Open the local dashboard.
+5. Add a Hikvision NVR manually.
+6. Test its authenticated connection.
+7. Retrieve actual storage information from a supported device.
+8. Display individual HDD information where available.
+9. Add additional NVR devices without changing code.
+10. Refresh one device or all devices manually.
+11. View historical storage measurements.
+12. View camera and recording status where supported.
+13. Identify unhealthy disks and connectivity problems.
+14. Export professional Arabic and English reports.
+15. Switch between Arabic and English.
+16. Switch between Dark Mode and Light Mode.
+17. Restart the application without losing saved data.
+18. Operate without internet connectivity after installation.
+
+At the end, provide a clear implementation status report
+containing:
+
+- Features implemented.
+- Tests executed.
+- Tests passed.
+- Tests failed.
+- Features verified using simulated responses.
+- Features verified using physical hardware.
+- Hardware-dependent limitations.
+- Exact installation instructions.
+- Exact startup instructions.
+
+Do not hide incomplete features.
+
+Do not provide placeholder functions or fake API integrations.
+
+Start building the complete application now.
